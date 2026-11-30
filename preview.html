@@ -12748,6 +12748,12 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
 .fd-it.rk.on { border-color: #b8860b; }
 
   </style>
+  <style id="zfn-only">
+    /* ZFN 판매 현황(#/zfn) 화면: 사이트 메뉴·접속자·로그인·배너·푸터·앱 설치 버튼을 숨기고 로고도 누를 수 없게 해서 이 화면만 보이게 한다 (2026-11-30) */
+    body[data-route="zfn"] #nav, body[data-route="zfn"] #visitorBar, body[data-route="zfn"] .v2-hero-banner,
+    body[data-route="zfn"] .v2-side, body[data-route="zfn"] footer, body[data-route="zfn"] #pwaInstall { display: none !important; }
+    body[data-route="zfn"] .logo { pointer-events: none; }
+  </style>
 </head>
 
 <body>
@@ -13843,6 +13849,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
        preview.html을 통째로 새로 덮어쓸 때는 이 함수와 route()의 zfn 한 줄을 같이 옮겨야 한다. */
     async function viewZfn() {
       const __g = __navGen;
+      document.title = 'ZFN 05 티켓 판매 현황';
       let last = '';
       const draw = async (first) => {
         let html;
