@@ -13822,6 +13822,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
       else if (seg[0] === 'ranking') { mark('ranking'); p = viewRanking(); }
       else if (seg[0] === 'game') { mark('game'); p = viewGame(seg[1] || ''); }
       else if (seg[0] === 'tickets') { try { history.replaceState(null, '', '#/'); } catch (e) {} mark('home'); p = viewHome(); } /* 티켓 페이지 숨김(2026-11-14) */
+      else if (seg[0] === 'zfn' && /\/preview(\.html)?$/.test(location.pathname)) { p = viewZfn(); } /* ZFN 판매 현황: 메뉴 없는 숨은 화면, preview에서만 열림(2026-11-30) */
       else if (seg[0] === 'player') { p = viewPlayer(decodeURIComponent(seg[1] || '')); }
       else if (seg[0] === 'videos') { mark('videos'); p = viewYtCalendar(seg[1]); }
       else if (seg[0] === 'meetup') { mark('meetup'); p = viewMeetup(); }
@@ -13833,6 +13834,35 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
       // navStale(__g) 가드가 막는다). 게임/퀴즈처럼 같은 화면 안에서 스스로 다시 그리는
       // 흐름을 라우터가 건드리지 않도록 자동 재렌더 같은 건 일부러 두지 않았다.
       void p;
+    }
+
+    /* ---------- ZFN 판매 현황 (숨은 화면 #/zfn, 2026-11-30) ----------
+       메뉴·링크 없이 주소(preview.html#/zfn)로만 들어오는 화면이고, preview.html에서만 열린다(route()의 zfn 조건).
+       내용(zfn/live.html)은 비공개 저장소 zfn-ticket이 측정이 올라올 때마다 만들어 이 저장소에 올린다.
+       여기서는 그 파일을 읽어 그대로 보여 주고, 화면을 켜 둔 동안 2분마다 다시 읽어 바뀌었을 때만 다시 그린다.
+       preview.html을 통째로 새로 덮어쓸 때는 이 함수와 route()의 zfn 한 줄을 같이 옮겨야 한다. */
+    async function viewZfn() {
+      const __g = __navGen;
+      let last = '';
+      const draw = async (first) => {
+        let html;
+        try {
+          const res = await fetch('zfn/live.html', { cache: 'no-cache' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          html = await res.text();
+        } catch (e) { if (first) fail(e, __g); return; }
+        if (navStale(__g) || html === last) return;
+        const open = [...$app.querySelectorAll('details[data-zf][open]')].map(d => d.dataset.zf);
+        const y = window.scrollY;
+        last = html;
+        $app.innerHTML = html;
+        open.forEach(k => { const d = $app.querySelector(`details[data-zf="${k}"]`); if (d) d.open = true; });
+        if (!first) window.scrollTo(0, y);
+      };
+      loading();
+      await draw(true);
+      if (navStale(__g)) return;
+      pollTimer = setInterval(() => { if (!document.hidden) draw(false); }, 120000);
     }
 
     /* ---------- 공용 유틸 ---------- */

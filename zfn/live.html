@@ -1,0 +1,141 @@
+<!-- ZFN 판매 현황 조각. zfn-ticket 저장소가 자동으로 만들어 올리는 파일이라 직접 고치지 않는다. -->
+<meta name="robots" content="noindex, nofollow">
+<style>
+body[data-route="zfn"] h1.page::before{content:"ZFN 05 · Ticket sales"}
+.zf{--zf-amber:var(--amber,#f2b32a);--zf-ink:var(--ink,#111);--zf-text:var(--text,#111);--zf-muted:var(--muted,#5f5f66);--zf-dim:var(--dim,#8e8e93);--zf-hair:var(--hair,#e3e3e8);--zf-track:var(--bg2,#e9e9ee);--zf-nol:var(--vio,#6b45a0);--zf-tl:var(--acc-fill-2,#e39c14);font-variant-numeric:tabular-nums}
+.zf *{box-sizing:border-box;min-width:0}
+.zf-lead{font-size:18px;font-weight:600;margin:22px 0 0;letter-spacing:-.02em;line-height:1.45}
+.zf-lead b{font-weight:800}
+.zf-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--zf-hair);margin:14px 0 0}
+.zf-kpi div{padding:12px 0 14px}
+.zf-kpi div+div{border-left:1px solid var(--zf-hair);padding-left:16px}
+.zf-kpi b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15;color:var(--zf-text)}
+.zf-kpi span{font-size:12.5px;color:var(--zf-muted)}
+.zf-asof{font-size:12.5px;color:var(--zf-muted);margin:10px 0 0}
+.zf-row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 64px 118px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--zf-hair)}
+.zf-lab{font-size:15px;font-weight:700;color:var(--zf-text)}
+.zf-bar{height:10px;background:var(--zf-track);border-radius:4px;overflow:hidden}
+.zf-bar i{display:block;height:100%;background:var(--zf-amber);border-radius:4px}
+.zf-pct{font-size:16px;font-weight:800;text-align:right;color:var(--zf-text)}
+.zf-cnt{font-size:12.5px;color:var(--zf-muted);text-align:right;white-space:nowrap}
+.zf-split{display:flex;gap:2px;height:10px;margin:16px 0 10px}
+.zf-split i{display:block;height:100%;border-radius:4px}
+.zf-split .n{background:var(--zf-nol)}.zf-split .t{background:var(--zf-tl)}
+.zf-legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--zf-muted)}
+.zf-legend b{color:var(--zf-text)}
+.zf-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.zf-legend .n{background:var(--zf-nol)}.zf-legend .t{background:var(--zf-tl)}
+.zf-note{font-size:13px;color:var(--zf-muted);margin:10px 0 0;line-height:1.6}
+.zf-tbl{overflow-x:auto;margin-top:4px}
+.zf table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+.zf th,.zf td{padding:10px 8px;border-bottom:1px solid var(--zf-hair);text-align:right;background:none;position:static}
+.zf th{font-size:12px;font-weight:600;color:var(--zf-muted)}
+.zf th:first-child,.zf td:first-child{text-align:left;padding-left:0}
+.zf tr:last-child td{border-bottom:1px solid var(--zf-text);font-weight:700}
+.zf ul{margin:12px 0 0;padding-left:18px;font-size:14px;line-height:1.65;color:var(--zf-text)}
+.zf ul li{margin:3px 0}
+.zf details{margin-top:14px;border-top:1px solid var(--zf-hair);padding-top:12px}
+.zf summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--zf-text)}
+.zf details ul{list-style:none;padding:0}
+.zf details li{padding:8px 0;border-bottom:1px solid var(--zf-hair)}
+.zf details li span{display:block;font-size:12px;color:var(--zf-muted);margin-top:2px;white-space:normal}
+.zf-foot{font-size:12.5px;color:var(--zf-dim);margin:28px 0 0}
+@media (max-width:640px){
+.zf-lead{font-size:16px}
+.zf-kpi b{font-size:24px}
+.zf-kpi div+div{padding-left:10px}
+.zf-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:11px 0}
+.zf-bar{grid-column:1/-1;grid-row:2}
+.zf-cnt{grid-column:1/-1;grid-row:3;text-align:left}
+.zf table{font-size:13px}
+.zf th,.zf td{padding:9px 5px}
+.zf th:nth-child(4),.zf td:nth-child(4),.zf th:nth-child(n+6),.zf td:nth-child(n+6){display:none}
+}
+</style>
+<h1 class="page">ZFN 05 티켓 판매 현황</h1>
+<p class="sub">궁중잔치 : TAL · 12월 19일(토) 15:00 · 인스파이어 아레나</p>
+<div class="zf">
+<p class="zf-lead">판매 가능 <b>8,095석</b> 중 <b>2,512석</b>이 팔렸다.</p>
+<div class="zf-kpi">
+  <div><b>2,512</b><span>판매 좌석</span></div>
+  <div><b>5,583</b><span>남은 좌석</span></div>
+  <div><b>31.0%</b><span>판매율</span></div>
+</div>
+<p class="zf-asof">NOL 티켓 11/30(월) 15:49 · 티켓링크 11/30(월) 15:08 좌석배치도 기준</p>
+
+<div class="sec-title">등급별 판매율</div>
+
+<div class="zf-row">
+  <div class="zf-lab">Z-VIP (플로어 1구역)</div>
+  <div class="zf-bar" role="img" aria-label="Z-VIP (플로어 1구역) 304석 중 299석 판매, 98.4%"><i style="width:98.4%"></i></div>
+  <div class="zf-pct">98.4%</div>
+  <div class="zf-cnt">299 / 304석</div>
+</div>
+<div class="zf-row">
+  <div class="zf-lab">플로어 (R·VIP)</div>
+  <div class="zf-bar" role="img" aria-label="플로어 (R·VIP) 768석 중 386석 판매, 50.3%"><i style="width:50.3%"></i></div>
+  <div class="zf-pct">50.3%</div>
+  <div class="zf-cnt">386 / 768석</div>
+</div>
+<div class="zf-row">
+  <div class="zf-lab">S석</div>
+  <div class="zf-bar" role="img" aria-label="S석 1,848석 중 182석 판매, 9.8%"><i style="width:9.8%"></i></div>
+  <div class="zf-pct">9.8%</div>
+  <div class="zf-cnt">182 / 1,848석</div>
+</div>
+<div class="zf-row">
+  <div class="zf-lab">A석 (1층)</div>
+  <div class="zf-bar" role="img" aria-label="A석 (1층) 1,203석 중 148석 판매, 12.3%"><i style="width:12.3%"></i></div>
+  <div class="zf-pct">12.3%</div>
+  <div class="zf-cnt">148 / 1,203석</div>
+</div>
+<div class="zf-row">
+  <div class="zf-lab">B석 (2층)</div>
+  <div class="zf-bar" role="img" aria-label="B석 (2층) 3,181석 중 712석 판매, 22.4%"><i style="width:22.4%"></i></div>
+  <div class="zf-pct">22.4%</div>
+  <div class="zf-cnt">712 / 3,181석</div>
+</div>
+<div class="zf-row">
+  <div class="zf-lab">C석 (3층)</div>
+  <div class="zf-bar" role="img" aria-label="C석 (3층) 791석 중 785석 판매, 99.2%"><i style="width:99.2%"></i></div>
+  <div class="zf-pct">99.2%</div>
+  <div class="zf-cnt">785 / 791석</div>
+</div>
+
+<div class="sec-title">예매처별 판매</div>
+<div class="zf-split" role="img" aria-label="NOL 티켓 680석, 티켓링크 1,832석"><i class="n" style="width:27.1%"></i><i class="t" style="width:72.9%"></i></div>
+<div class="zf-legend"><span><i class="n"></i>NOL 티켓 <b>680석</b> · 3,658석 중 18.6%</span><span><i class="t"></i>티켓링크 <b>1,832석</b> · 4,437석 중 41.3%</span></div>
+<p class="zf-note">두 예매처는 같은 좌석을 함께 파는 게 아니라 구역별로 좌석을 나눠 판다. 그래서 두 곳 판매를 더했다.</p>
+
+<div class="sec-title">등급별 숫자</div>
+<div class="zf-tbl"><table>
+<thead><tr><th>등급</th><th>좌석</th><th>판매</th><th>남음</th><th>판매율</th><th>NOL 판매/좌석</th><th>티켓링크 판매/좌석</th></tr></thead>
+<tbody>
+<tr><td>Z-VIP (플로어 1구역)</td><td>304</td><td>299</td><td>5</td><td><b>98.4%</b></td><td>-</td><td>299 / 304</td></tr>
+<tr><td>플로어 (R·VIP)</td><td>768</td><td>386</td><td>382</td><td><b>50.3%</b></td><td>50 / 122</td><td>336 / 646</td></tr>
+<tr><td>S석</td><td>1,848</td><td>182</td><td>1,666</td><td><b>9.8%</b></td><td>-</td><td>182 / 1,848</td></tr>
+<tr><td>A석 (1층)</td><td>1,203</td><td>148</td><td>1,055</td><td><b>12.3%</b></td><td>31 / 887</td><td>117 / 316</td></tr>
+<tr><td>B석 (2층)</td><td>3,181</td><td>712</td><td>2,469</td><td><b>22.4%</b></td><td>210 / 2,254</td><td>502 / 927</td></tr>
+<tr><td>C석 (3층)</td><td>791</td><td>785</td><td>6</td><td><b>99.2%</b></td><td>389 / 395</td><td>396 / 396</td></tr>
+<tr><td>합계</td><td>8,095</td><td>2,512</td><td>5,583</td><td>31.0%</td><td>680 / 3,658</td><td>1,832 / 4,437</td></tr>
+</tbody>
+</table></div>
+
+<div class="sec-title">계산 기준</div>
+<ul>
+<li>좌석배치도에서 회색(선택 불가)인 좌석을 판매된 좌석으로 셌다. 결제 진행 중인 좌석이 잠깐 섞일 수 있다.</li>
+<li>판매 시작 시점부터 회색이던 좌석 1,758석은 판매하지 않는 좌석이라 총좌석과 판매에서 모두 뺐다.</li>
+<li>빠진 좌석: 115구역 60석(티켓링크 지도에 없음).</li>
+<li>공식 발표가 아닌 추정치다.</li>
+</ul>
+<details data-zf="ex"><summary>제외한 좌석 1,758석 보기</summary><ul>
+<li><b>201구역</b> A~N열 · 227석<span>A열 1~10, B열 1~14, C열 1~14, D열 1~15, E열 1~16, F열 1~16, G열 1~17, H열 1~18, J열 1~20, K열 1~21, L열 1~19, M열 1~23, N열 1~24</span></li>
+<li><b>215구역</b> A~N열 · 222석<span>A열 1~10, B열 1~11, C열 1~12, D열 1~12, E열 1~15, F열 1~16, G열 1~17, H열 1~18, J열 1~19, K열 1~21, L열 1~22, M열 1~24, N열 1~25</span></li>
+<li><b>308구역</b> A~L열 · 332석<span>A열 1~24, B~G열 각 1~26, H열 1~35, J열 1~39, K열 1~39, L열 1~39</span></li>
+<li><b>310구역</b> - · 207석<span>NOL 지도에 없는 구역이라 열·번호는 없고, 티켓링크 캡처로 센 좌석 수만 적음</span></li>
+<li><b>311구역</b> A~L열 · 287석<span>A열 1~13, B열 1~16, C열 1~18, D열 1~19, E열 1~21, F열 1~22, G열 1~24, H열 1~31, J열 1~40, K열 1~41, L열 2~43</span></li>
+<li><b>314구역</b> A~L열 · 194석<span>A열 1~13, B~G열 각 1~16, H열 1~19, J열 1~22, K열 1~22, L열 1~22</span></li>
+<li><b>315구역</b> A~L열 · 289석<span>A열 1~12, B열 1~16, C열 1~18, D열 1~19, E열 1~21, F열 1~22, G열 1~24, H열 1~31, J열 1~40, K열 1~42, L열 1~44</span></li>
+</ul></details>
+<p class="zf-foot">새 측정이 올라오면 이 화면도 자동으로 바뀝니다.</p>
+</div>
