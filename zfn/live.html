@@ -11,7 +11,13 @@ body[data-route="zfn"] h1.page::before{content:"ZFN 05 · Ticket sales"}
 .zf-kpi div+div{border-left:1px solid var(--zf-hair);padding-left:16px}
 .zf-kpi b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15;color:var(--zf-text)}
 .zf-kpi span{font-size:12.5px;color:var(--zf-muted)}
-.zf-asof{font-size:12.5px;color:var(--zf-muted);margin:10px 0 0}
+.zf-asof{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:14px 0 0;font-size:14px;color:var(--zf-muted)}
+.zf-asof b{color:var(--zf-text);font-weight:800;font-size:15px}
+.zf-asof i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.zf-asof .n i{background:var(--zf-nol)}.zf-asof .t i{background:var(--zf-tl)}
+.zf-ago{font-style:normal;font-size:12.5px;margin-left:6px;color:var(--zf-dim)}
+.zf-ago.old{color:#d9730d;font-weight:800}
+.zf-asof em.k{font-style:normal;font-size:12.5px;color:var(--zf-dim)}
 .zf-row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 64px 118px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--zf-hair)}
 .zf-lab{font-size:15px;font-weight:700;color:var(--zf-text)}
 .zf-bar{height:10px;background:var(--zf-track);border-radius:4px;overflow:hidden}
@@ -62,7 +68,7 @@ body[data-route="zfn"] h1.page::before{content:"ZFN 05 · Ticket sales"}
   <div><b>5,584</b><span>남은 좌석</span></div>
   <div><b>31.0%</b><span>판매율</span></div>
 </div>
-<p class="zf-asof">NOL 티켓 11/30(월) 16:39 · 티켓링크 11/30(월) 16:44 좌석배치도 기준</p>
+<div class="zf-asof"><span class="n"><i></i>NOL 티켓 <b>11/30(월) 16:39</b><em class="zf-ago" data-ts="1796024388918"></em></span><span class="t"><i></i>티켓링크 <b>11/30(월) 16:44</b><em class="zf-ago" data-ts="1796024640000"></em></span><em class="k">측정 시각 기준</em></div>
 
 <div class="sec-title">등급별 판매율</div>
 
