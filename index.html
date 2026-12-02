@@ -11806,6 +11806,8 @@
     .mt-tab small { background: rgba(0, 0, 0, .06); border-radius: 999px; padding: 0 7px; line-height: 18px; }
     .mt-sel.sm { height: 32px; padding: 0 8px; font-size: 13px; }
     .mt-fchip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px; font-weight: 700; }
+    .mt-fchip.blk { background: #fff1e4; border-color: #f5cfa6; color: #a4510a; }
+    .mt-fchip.blk:hover { background: #ffe6cf; }
     .mt-fchip.g { background: #eaf7ee; border-color: #bfe6cd; color: #14803c; }
     .mt-fchip.g i { width: 7px; height: 7px; border-radius: 50%; background: #1fb457; }
     .mt-fchip.g.on { background: #14803c; border-color: #14803c; color: #fff; }
@@ -34476,8 +34478,7 @@ function ftNetNoRec(st) {
     <div class="mt-gpanel" id="mt-gpanel">${mtGuideHTML()}</div>
     ${MT_TEST_UI ? mtTestBar() : ''}
     ${!ev ? `<div class="mt-empty">등록된 경기가 없어요.</div>` : `
-    <div class="mt-bar"><div class="mt-bar-l">${evSel}${ended ? ' <span class="mt-badge closed">경기 종료 · 지난 글 보기</span>' : ''}</div>
-      <div class="mt-bar-r"><button type="button" class="mt-pill blk" onclick="mtBlocked()">🚫 차단 목록</button></div></div>
+    <div class="mt-bar"><div class="mt-bar-l">${evSel}${ended ? ' <span class="mt-badge closed">경기 종료 · 지난 글 보기</span>' : ''}</div></div>
     <div class="mt-tabs">
       ${MT_CATS.map(c => `<button type="button" class="mt-tab c-${c.k}${MT.cat === c.k ? ' on' : ''}" onclick="MT.cat='${c.k}';mtRender()"><span>${c.ico} ${c.n}</span><small>${cnt(c.k)}</small></button>`).join('')}
     </div>
@@ -34487,6 +34488,7 @@ function ftNetNoRec(st) {
         <button type="button" class="mt-fchip${MT.fOpen || nf ? ' on' : ''}" onclick="MT.fOpen=!MT.fOpen;mtRender()">필터${nf ? ' ' + nf : ''} ${MT.fOpen ? '▴' : '▾'}</button>
         <button type="button" title="모집 중만 보기" class="mt-fchip g${MT.onlyOpen ? ' on' : ''}" onclick="MT.onlyOpen=!MT.onlyOpen;mtRender()"><i></i><span class="mt-lb">모집 중만</span></button>
         <button type="button" title="내 글·내 신청만 보기" class="mt-fchip m${MT.mine ? ' on' : ''}" onclick="MT.mine=!MT.mine;mtRender()">👤<span class="mt-lb"> 내 글·신청</span></button>
+        <button type="button" title="차단 목록" class="mt-fchip blk" onclick="mtBlocked()">🚫<span class="mt-lb"> 차단 목록</span></button>
       </div>
       ${ended ? '' : `<button type="button" class="mt-b dark" onclick="mtOpenCreate()">글쓰기</button>`}
     </div>
