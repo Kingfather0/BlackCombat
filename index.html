@@ -14227,7 +14227,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
         const f = (typeof FIGHTER_MAP === 'object') && (FIGHTER_MAP[key] || FIGHTER_MAP[alt]);
         if (!f || f.w == null || f.l == null) return null;
         const w = +f.w, l = +f.l, d = +f.dr || 0;
-        return (isNaN(w) || isNaN(l)) ? null : { w, l, d };
+        return (isNaN(w) || isNaN(l)) ? null : { w, l, d, rank: f.rank, div: f.div };
       } catch (e) { return null; }
     }
     function stRecStr(n, r) {
@@ -14249,6 +14249,16 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
       pats.forEach(pt => { text = text.split(pt).join(nowStr); });
       return text;
     }
+    /* 서사 첫 문장 — "9전 무패의 페더급 챔피언." 형식. 전적, 체급, 순위를 실시간 랭킹에서 만들어 모든 선수 서사가 같은 양식으로 시작한다 */
+    function stLead(n) {
+      const lv = stLive(n); if (!lv) return '';
+      const rec = lv.l === 0 ? (lv.w + lv.d) + '전 무패' : lv.w + '승 ' + lv.l + '패' + (lv.d ? ' ' + lv.d + '무' : '');
+      const dv = String(lv.div || '').replace(/급$/, '');
+      const dl = !dv ? '' : (dv === '언더그라운드' ? dv : dv + '급');
+      const rk = lv.rank === 'C' ? '챔피언이다.' : (/^\d+$/.test(String(lv.rank)) ? lv.rank + '위 선수다.' : '선수다.');
+      return rec + '의 ' + (dl ? dl + ' ' : '') + rk;
+    }
+    function stBioText(bio, n) { const ld = stLead(n); return (ld ? ld + ' ' : '') + stFresh(bio, n); }
     function stSide(n) {
       const r = stRoster(n), ch = __loreD.champions.list.find(c => c.name === n);
       const rec = r ? String(stRecStr(n, r)).replace(/-0$/, '') : '';
@@ -14286,7 +14296,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
       let h = '<h3 style="margin:0 0 2px;font-size:18px">' + esc(nick) + '</h3><div style="color:#5f5f66;font-size:13px">' + esc(real) + '</div>';
       if (r) h += '<div style="color:#9a5f06;font-weight:700;margin:6px 0">' + esc(r.div) + esc(stRank(r)) + ' / ' + esc(stRecStr(nick, r)) + '</div>';
       else if (e && e.role) h += '<div style="color:#5f5f66;margin:6px 0">' + esc(e.role) + '</div>';
-      if (e) h += '<div style="margin:6px 0">' + stLn(stFresh(e.bio, nick)) + '</div>' + stVids(e.videos);
+      if (e) h += '<div style="margin:6px 0">' + stLn(stBioText(e.bio, nick)) + '</div>' + stVids(e.videos);
       else h += '<p style="color:#5f5f66">아직 정리된 이야기가 없어요.</p>';
       let dlg = document.getElementById('stDlg');
       if (!dlg) {
@@ -14519,7 +14529,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
       stLoad().then(() => {
         const al = __loreD.aliases || {}, e = __loreD.fighters.find(f => f.nick === nick || al[f.nick] === nick);
         if (!e || !e.bio) return;
-        slot.innerHTML = '<div class="st st-bio"><span class="st-pill amber">서사</span>' + stLn(stFresh(e.bio, nick)) + stVids(e.videos) + '</div>';
+        slot.innerHTML = '<div class="st st-bio"><span class="st-pill amber">서사</span>' + stLn(stBioText(e.bio, nick)) + stVids(e.videos) + '</div>';
       }).catch(() => {});
     }
     function stFilterRank(q) {
