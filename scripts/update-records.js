@@ -2,7 +2,7 @@
 // 1) 랭킹 페이지에서 선수별 상세 페이지 번호(seq)와 닉네임을 수집하고
 // 2) 각 선수의 상세 페이지(https://www.blackcombat-official.com/fighter/<seq>)에서
 //    경기 이력(대회명 · 승/패 · 상대 · 마무리 방법)을 긁어 records.json으로 저장한다.
-// 실패한 선수는 이전 records.json의 데이터를 그대로 유지하며(부분 갱신),
+// 실패한 선수(및 경기가 0건으로 파싱된 선수)는 이전 records.json의 데이터를 그대로 유지하며(부분 갱신),
 // 랭킹 파싱 자체가 비정상이면 아무것도 쓰지 않고 종료 코드 1로 끝난다.
 const fs = require('fs');
 
@@ -48,8 +48,8 @@ function parseRoster(html) {
   return roster;
 }
 
-// 선수 상세 페이지에서 경기 이력 추출 → [{ev, res, a:[seq,name], b:[seq,name], m}]
-function parseMatches(html) {
+// [구버전] 선수 상세 페이지의 옛 마크업(class="match_list" > li) 파서 — 새 마크업 파서가 0건일 때만 폴백으로 쓴다
+function parseMatchesLegacy(html) {
   const start = html.indexOf('class="match_list"');
   if (start < 0) return [];
   const endIdx = html.indexOf('</ul>', start);
@@ -96,6 +96,66 @@ function parseMatches(html) {
   return out;
 }
 
+
+// [신버전] 2026-11 이후 공식 선수 페이지: <div class="match_list fr-list"> 안의 <div class="fr-row"> 목록
+// 한 행 예) <div class="fr-res W">W</div> ... <div class="fr-o">vs <a href=".../fighter/82685239">아레스</a></div>
+//          <a class="fr-game" ...>BLACK COMBAT 17 </a> ... <div class="fr-t2"><b>TKO</b> · 1R 3:02</div>
+//          <span class="fr-date">2026-11-21 ...
+// 결과(W/L/D/N)는 "이 페이지 주인공 선수" 기준이다. a=주인공, b=상대로 맞춰 저장한다(사이트가 a/b 순서로 주인공을 찾음).
+function parseMatchesFr(html, ownerSeq, ownerNick) {
+  const start = html.indexOf('class="fr-rows"');
+  if (start < 0) return [];
+  let end = html.indexOf('class="fr-toggle"', start);
+  if (end < 0) end = Math.min(html.length, start + 200000);
+  const section = html.slice(start, end);
+  const out = [];
+  const rows = section.split(/<div class="fr-row(?: [^"]*)?">/).slice(1);
+  for (const r of rows) {
+    const resCls = (r.match(/class="fr-res\s+([A-Za-z]+)"/) || [])[1] || '';
+    const resTxt = stripTags((r.match(/<div class="fr-res[^"]*">([\s\S]*?)<\/div>/) || [, ''])[1]);
+    let res = (resCls || resTxt).toUpperCase();
+    if (res === 'NC' || res === 'N/C' || /NO\s*CONTEST/.test(res)) res = 'N';
+    if (res === 'WIN') res = 'W'; if (res === 'LOSS' || res === 'LOSE') res = 'L'; if (res === 'DRAW') res = 'D';
+    if (!['W', 'L', 'D', 'N'].includes(res)) continue;
+
+    const oFrag = (r.match(/<div class="fr-o">([\s\S]*?)<\/div>/) || [, ''])[1];
+    const link = oFrag.match(/<a[^>]*fighter\/(\d+)[^>]*>([\s\S]*?)<\/a>/);
+    const oppSeq = link ? link[1] : '';
+    const oppName = link ? stripTags(link[2]) : stripTags(oFrag).replace(/^vs\s+/i, '').trim();
+    if (!oppName) continue;
+
+    let ev = stripTags((r.match(/<a[^>]*class="fr-game[^"]*"[^>]*>([\s\S]*?)<\/a>/) || [, ''])[1]);
+    ev = ev.replace(/^BLACK\s*COMBAT\s*/i, '블랙컴뱃 ').trim(); // 옛 데이터 표기("블랙컴뱃 16")에 맞춘다
+    if (!ev) continue;
+
+    // 마무리 방법: <div class="fr-t2"><b>TKO</b> · 1R 3:02</div>  →  "1R 3:02 TKO" (옛 형식: "2R 3:49 Rear Naked Choke")
+    const t2 = (r.match(/<div class="fr-t2">([\s\S]*?)<\/div>/) || [, ''])[1];
+    const bold = stripTags((t2.match(/<b>([\s\S]*?)<\/b>/) || [, ''])[1]);
+    const rest = stripTags(t2.replace(/<b>[\s\S]*?<\/b>/, '')).replace(/^[·•\s]+/, '').trim();
+    const kind = (r.match(/class="fr-m\s+([A-Za-z]+)"/) || [])[1] || '';
+    let how = bold;
+    if (kind === 'DEC' || /판정|일치|Decision/i.test(bold)) {
+      how = /만장/.test(bold) ? 'Unanimous Decision' : /분할/.test(bold) ? 'Split Decision' : /다수/.test(bold) ? 'Majority Decision' : (/Decision/i.test(bold) ? bold : (bold ? bold + ' Decision' : 'Decision'));
+    } else if (kind === 'SUB' && !/[A-Za-z]{4,}/.test(bold)) {
+      how = (bold ? bold + ' ' : '') + 'Submission'; // 사이트 집계(rhClassify)가 서브미션으로 인식하도록
+    }
+    const method = [rest, how].filter(Boolean).join(' ').trim();
+
+    const date = stripTags((r.match(/<span class="fr-date">([\s\S]*?)(?:<a|<\/span>)/) || [, ''])[1]).match(/\d{4}-\d{2}-\d{2}/);
+    const rec = { ev, res, a: [ownerSeq, ownerNick], b: [oppSeq, oppName], m: method };
+    if (date) rec.d = date[0];
+    out.push(rec);
+  }
+  return out;
+}
+
+// 선수 상세 페이지에서 경기 이력 추출 → [{ev, res, a:[seq,name], b:[seq,name], m}]
+// 새 마크업을 먼저 시도하고, 0건이면 옛 마크업으로 한 번 더 시도한다.
+function parseMatches(html, ownerSeq, ownerNick) {
+  const fr = parseMatchesFr(html, ownerSeq, ownerNick);
+  return fr.length ? fr : parseMatchesLegacy(html);
+}
+
 (async () => {
   try {
     const html = await fetchHtml(RANKING);
@@ -119,7 +179,7 @@ function parseMatches(html) {
     for (const f of roster) {
       try {
         const page = await fetchHtml(BASE + '/fighter/' + f.seq);
-        const matches = parseMatches(page);
+        const matches = parseMatches(page, f.seq, f.nick);
         const before = (records[f.seq] || []).length;
         if (matches.length === 0 && before > 0) {
           // 빈 결과로 기존 기록을 덮어쓰지 않는다 (공식 페이지 구조가 바뀌면 파서가 0건을 반환함)
