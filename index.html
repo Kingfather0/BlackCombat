@@ -19863,10 +19863,12 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
         .map(s => ({ nick: s.nick, val: s.fast.r * 10000 + s.fast.s, valText: `${s.fast.r}R ${Math.floor(s.fast.s / 60)}:${String(s.fast.s % 60).padStart(2, '0')}` }));
       // 최단 피니시의 공동 순위는 (라운드,시간)이 같을 때만 — val을 그 값으로 썼으므로 자동 처리됨
 
-      // 무패: 패·무 없이 3경기 이상 — 승수 내림차순
-      const undefeatedRows = stats.filter(s => s.l === 0 && s.dr === 0 && s.n >= 3)
-        .sort((a, b) => b.w - a.w).slice(0, MAX)
-        .map(s => ({ nick: s.nick, val: s.w, valText: `${s.w}전 전승` }));
+      // 무패: 블랙컴뱃 경기만이 아니라 공식 전체 전적(랭킹 데이터)에서 패가 하나도 없고 3전 이상 — 승수 내림차순
+      const undefeatedRows = Object.values(FIGHTER_MAP || {})
+        .map(f => ({ nick: f.nick, w: +f.w || 0, l: +f.l, dr: +f.dr || 0 }))
+        .filter(f => f.l === 0 && (f.w + f.l + f.dr) >= 3)
+        .sort((a, b) => b.w - a.w || b.dr - a.dr).slice(0, MAX)
+        .map(f => ({ nick: f.nick, val: f.w, valText: f.dr ? `${f.w}승 ${f.dr}무` : `${f.w}전 전승` }));
 
       // 피니시율: 5승 이상, (KO+서브미션)/승
       const finRows = stats.filter(s => s.w >= 5)
