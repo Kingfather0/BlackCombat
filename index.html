@@ -36356,7 +36356,7 @@ function ftNetNoRec(st) {
           });
           if (app.querySelector(':scope > h1')) return;
           if (!app.querySelector(':scope > .sec-title, :scope > .t-card')) return;
-          app.insertAdjacentHTML('afterbegin', '<h1 class="page" data-v8="1">경기 · 승부예측</h1>');
+          app.insertAdjacentHTML('afterbegin', '<h1 class="page" data-v8="1">경기 · 투표</h1>');
         } else if (route === 'fighters' || route === 'records' || route === 'jokbo' || (route === 'game' && !document.body.dataset.sub)) {
           if (app.querySelector(':scope > h1.page')) return;
           if (!app.querySelector(':scope > .fit-row, :scope > .fgrid, :scope > .gcard, :scope > #gQuizCardWrap, :scope > .gmenu-head')) return;
