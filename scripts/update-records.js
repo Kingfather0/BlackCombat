@@ -114,11 +114,20 @@ function parseMatches(html) {
     roster.forEach(f => { nicks[f.seq] = f.nick; reals[f.seq] = f.real; });
 
     let ok = 0, fail = 0;
+    let emptyKept = 0; // 이전엔 경기 기록이 있었는데 이번엔 0건으로 파싱된 선수 (사이트 구조 변경 의심)
+    const nextRecords = { ...records };
     for (const f of roster) {
       try {
         const page = await fetchHtml(BASE + '/fighter/' + f.seq);
         const matches = parseMatches(page);
-        records[f.seq] = matches;
+        const before = (records[f.seq] || []).length;
+        if (matches.length === 0 && before > 0) {
+          // 빈 결과로 기존 기록을 덮어쓰지 않는다 (공식 페이지 구조가 바뀌면 파서가 0건을 반환함)
+          emptyKept++;
+          console.error(`  경고: ${f.nick} (${f.seq}) 경기 0건 파싱 - 기존 ${before}건 유지`);
+        } else {
+          nextRecords[f.seq] = matches;
+        }
         // 상세 페이지의 "CERTIFIED BY SHERDOG" 링크 (없는 선수도 있으므로 있을 때만 저장)
         // 셔독은 www.sherdog.com 뿐 아니라 migration.sherdog.com 같은 다른 서브도메인으로도
         // 링크가 걸리는 경우가 있어(예: 플라밍고/박정민), 서브도메인을 가리지 않고 넓게 잡는다.
@@ -133,8 +142,10 @@ function parseMatches(html) {
     }
     console.log(`전적 수집 완료: 성공 ${ok}명 · 실패 ${fail}명 · 셔독 링크 ${Object.keys(sherdog).length}명`);
     if (ok < 30) throw new Error('수집 성공 수가 너무 적습니다 (' + ok + '명). 기존 데이터를 유지합니다.');
+    // 기존에 기록이 있던 선수 다수가 갑자기 0건이면 파서/사이트 구조 문제 → 파일을 쓰지 않고 실패 처리(알림 메일)
+    if (emptyKept >= 5) throw new Error('기존 기록이 있던 선수 ' + emptyKept + '명이 0건으로 파싱됨 - 공식 페이지 구조 변경 의심. 기존 데이터를 유지합니다.');
 
-    fs.writeFileSync(OUT, JSON.stringify({ updated_at: new Date().toISOString(), nicks, reals, records, sherdog }, null, 1));
+    fs.writeFileSync(OUT, JSON.stringify({ updated_at: new Date().toISOString(), nicks, reals, records: nextRecords, sherdog }, null, 1));
     console.log('records.json 갱신 완료');
   } catch (e) {
     console.error('갱신 실패:', e.message);
