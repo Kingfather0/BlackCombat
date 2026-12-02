@@ -13087,7 +13087,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
           alt="블붕이"> <span class="logo-text">블붕이</span> <svg viewBox="0 0 100 100" width="19" height="19" aria-label="카카오톡 오픈채팅 바로가기" style="flex:none;margin-left:-3px"><rect width="100" height="100" rx="24" fill="#FAE100"/><ellipse cx="50" cy="44" rx="33" ry="25" fill="#111"/><path d="M37 63 L29 81 L50 68 Z" fill="#111"/><text x="50" y="51" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="20" fill="#FAE100">TALK</text></svg> <small>승부예측</small></a>
       <nav id="nav">
         <a href="#/" data-nav="home">홈</a>
-        <a href="#/story" data-nav="story">세계관<span class="nav-new">NEW</span></a>
+        <a href="#/story" data-nav="story">세계관</a>
         <a href="#/videos" data-nav="videos">캘린더</a>
         <a href="#/meetup" data-nav="meetup">쉐어</a>
         <a href="#/ranking" data-nav="ranking">격잘알</a>
@@ -13149,16 +13149,11 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
           <span class="hm-n17-s">15경기 선수 특징을 한 장으로 모았어요</span>
           <span class="hm-n17-p"><i>11/21(토)</i><i>고척스카이돔</i></span>
         </a>
-        <a class="mt-home" href="#/meetup">
-          <span class="mt-home-t"><em>쉐어</em>직관 · 카풀 · 티켓 양도</span>
-          <span class="mt-home-s">같이 갈 블붕이 구하고, 카풀 타고,<br class="mt-br"> 못 가게 된 티켓은 정가 이하로 양도해요</span>
-          <span class="mt-home-p"><i>👥 직관</i><i>🚗 카풀</i><i>🎟️ 티켓 양도</i></span>
-        </a>
         </div>
         <div class="v2-links">
           <a href="#/">홈<small>공지사항</small></a>
           <a href="#/story">세계관<small>서사·영상·선수</small></a>
-          <a href="#/matches">경기<small>승부예측 투표·결과</small></a>
+          <a href="#/matches">승부예측<small>투표·결과</small></a>
           <a href="#/videos">캘린더<small>영상 업로드 기록·예측</small></a>
           <a href="#/meetup">쉐어<small>직관·카풀·티켓 양도</small></a>
           <a href="#/game">게임<small>미니게임 7종</small></a>
@@ -13398,7 +13393,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
         t: '승부예측 상세',          // 홈의 승부예측 카드를 눌러 들어가는 대회 상세 화면
         player: '선수 기록',         // 랭킹에서 선수를 눌러 보는 개인 기록 화면
         admin: '관리자',
-        matches: '경기',             // 상단 메뉴 "경기"(#/matches, 리뉴얼에서 추가) — 표기 맵에 빠져 주소 그대로 노출되던 것
+        matches: '승부예측',             // 상단 메뉴 "경기"(#/matches, 리뉴얼에서 추가) — 표기 맵에 빠져 주소 그대로 노출되던 것
         // "관리자 페이지 인기 페이지에서 영상 메뉴가 #/videos로 출력된다"는 지적
         // 반영(2026-08-27) — 상단 메뉴에 새로 추가된 "영상"(#/videos) 항목이 이 표기
         // 맵에 빠져 있어서 map[seg[0]]이 없을 때 쓰는 fallback(path 그대로)이 그대로
@@ -14222,9 +14217,39 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
     const stLn = t => { const a = String(t || '').replace(/([다요])\.\s+/g, '$1.\n').split('\n').filter(Boolean); return a.length > 2 ? '<ul class="st-ln">' + a.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '<p class="st-p">' + esc(t) + '</p>'; };
     const stBtns = list => '<div class="st-fl">' + list.map(n => '<button type="button" data-stf="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>';
     const stRank = r => r.rank === 'C' ? ' 챔피언' : (r.rank && r.rank !== '-' ? ' ' + r.rank + '위' : '');
+    /* 선수 서사의 전적은 lore.json(정적 스냅샷)이 아니라 실시간 랭킹(FIGHTER_MAP ← fighters.json)을 기준으로 읽는다.
+       - stLive: 현재 전적 / stRecStr: 표기용 문자열 / stFresh: 서사 문장 속 "N전 무패", "N승 M패" 등 옛 전적 표기를 현재 값으로 치환 */
+    function stLive(n) {
+      try {
+        const key = String(stKey(n)).trim().toLowerCase(), alt = String(n).trim().toLowerCase();
+        const f = (typeof FIGHTER_MAP === 'object') && (FIGHTER_MAP[key] || FIGHTER_MAP[alt]);
+        if (!f || f.w == null || f.l == null) return null;
+        const w = +f.w, l = +f.l, d = +f.dr || 0;
+        return (isNaN(w) || isNaN(l)) ? null : { w, l, d };
+      } catch (e) { return null; }
+    }
+    function stRecStr(n, r) {
+      const lv = stLive(n); if (!lv) return r ? r.rec : '';
+      const old = r ? String(r.rec).match(/\d+/g) : null;
+      return (old && old.length === 2 && !lv.d) ? lv.w + '-' + lv.l : lv.w + '-' + lv.l + '-' + lv.d;
+    }
+    function stFresh(text, n) {
+      text = String(text || ''); const lv = stLive(n), r = stRoster(n);
+      if (!lv || !r || !r.rec) return text;
+      const o = String(r.rec).match(/\d+/g); if (!o || o.length < 2) return text;
+      const ow = +o[0], ol = +o[1], od = +(o[2] || 0);
+      if (ow === lv.w && ol === lv.l && od === lv.d) return text;
+      const tot = lv.w + lv.l + lv.d, oldTot = ow + ol + od;
+      const nowStr = lv.l === 0 ? tot + '전 무패' : (lv.w + '승 ' + lv.l + '패' + (lv.d ? ' ' + lv.d + '무' : ''));
+      const pats = [oldTot + '전 무패', ow + '승 무패'].concat(ol === 0 ? [] : []);
+      if (ol === 0 && od === 0) pats.push(ow + '승 0패', ow + '전 ' + ow + '승');
+      else pats.push(ow + '승 ' + ol + '패' + (od ? ' ' + od + '무' : ''), ow + '승' + ol + '패');
+      pats.forEach(pt => { text = text.split(pt).join(nowStr); });
+      return text;
+    }
     function stSide(n) {
       const r = stRoster(n), ch = __loreD.champions.list.find(c => c.name === n);
-      const rec = r ? String(r.rec).replace(/-0$/, '') : '';
+      const rec = r ? String(stRecStr(n, r)).replace(/-0$/, '') : '';
       const sub = ch ? ('챔피언 ' + (ch.record || rec)).trim() : (r ? ((r.rank && r.rank !== '-' ? r.rank + '위' : '') + ' ' + rec).trim() : '');
       return '<button type="button" class="st-side" data-stf="' + esc(n) + '"><b>' + esc(n) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
     }
@@ -14249,7 +14274,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
       const extra = D.fighters.filter(f => !f.db && __loreDiv === '전체' && (!q || f.nick.includes(q)));
       return list.map(([n, r]) => {
         const e = stEntry(Object.keys(D.aliases || {}).find(k => D.aliases[k] === n) || n);
-        return '<div class="st-card st-fc" data-stf="' + esc(e ? e.nick : n) + '"><div class="st-n">' + esc(n) + (e ? ' <span class="st-tag ok">서사</span>' : '') + '</div><div class="st-r">' + esc(r.real) + ' / ' + esc(r.div) + esc(stRank(r)) + '</div><div class="st-rec">' + esc(r.rec) + '</div></div>';
+        return '<div class="st-card st-fc" data-stf="' + esc(e ? e.nick : n) + '"><div class="st-n">' + esc(n) + (e ? ' <span class="st-tag ok">서사</span>' : '') + '</div><div class="st-r">' + esc(r.real) + ' / ' + esc(r.div) + esc(stRank(r)) + '</div><div class="st-rec">' + esc(stRecStr(n, r)) + '</div></div>';
       }).join('') + extra.map(f =>
         '<div class="st-card st-fc" data-stf="' + esc(f.nick) + '"><div class="st-n">' + esc(f.nick) + ' <span class="st-tag ok">서사</span></div><div class="st-r">' + esc(f.real || '') + (f.role ? ' / ' + esc(f.role) : '') + '</div></div>').join('');
     }
@@ -14257,9 +14282,9 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
       const r = stRoster(nick), e = stEntry(nick);
       const real = (e && e.real) || (r && r.real) || '';
       let h = '<h3 style="margin:0 0 2px;font-size:18px">' + esc(nick) + '</h3><div style="color:#5f5f66;font-size:13px">' + esc(real) + '</div>';
-      if (r) h += '<div style="color:#9a5f06;font-weight:700;margin:6px 0">' + esc(r.div) + esc(stRank(r)) + ' / ' + esc(r.rec) + '</div>';
+      if (r) h += '<div style="color:#9a5f06;font-weight:700;margin:6px 0">' + esc(r.div) + esc(stRank(r)) + ' / ' + esc(stRecStr(nick, r)) + '</div>';
       else if (e && e.role) h += '<div style="color:#5f5f66;margin:6px 0">' + esc(e.role) + '</div>';
-      if (e) h += '<div style="margin:6px 0">' + stLn(e.bio) + '</div>' + stVids(e.videos);
+      if (e) h += '<div style="margin:6px 0">' + stLn(stFresh(e.bio, nick)) + '</div>' + stVids(e.videos);
       else h += '<p style="color:#5f5f66">아직 정리된 이야기가 없어요.</p>';
       let dlg = document.getElementById('stDlg');
       if (!dlg) {
@@ -14492,7 +14517,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
       stLoad().then(() => {
         const al = __loreD.aliases || {}, e = __loreD.fighters.find(f => f.nick === nick || al[f.nick] === nick);
         if (!e || !e.bio) return;
-        slot.innerHTML = '<div class="st st-bio"><span class="st-pill amber">서사</span>' + stLn(e.bio) + stVids(e.videos) + '</div>';
+        slot.innerHTML = '<div class="st st-bio"><span class="st-pill amber">서사</span>' + stLn(stFresh(e.bio, nick)) + stVids(e.videos) + '</div>';
       }).catch(() => {});
     }
     function stFilterRank(q) {
@@ -21032,7 +21057,6 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
   </a>`;
       if (navStale(__g)) return; $app.innerHTML = `
   <a class="gcard gcard-legion" href="#/game/legion">
-    <span class="gc-new">NEW</span>
     <div class="gc-ico"><img src="data:image/webp;base64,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" alt=""></div>
     <div class="gc-b">
       <b>블랙 벤데타</b>
@@ -21042,7 +21066,6 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
     <span class="gc-go">PLAY</span>
   </a>
   <a class="gcard gcard-fort" href="#/game/fort">
-    <span class="gc-new">NEW</span>
     <div class="gc-ico"><img src="${ftArtSrc('godfather')}" alt=""></div>
     <div class="gc-b">
       <b>블랙 케이지</b>
@@ -36289,7 +36312,7 @@ function ftNetNoRec(st) {
     (function () {
       var nav = document.getElementById('nav');
       if (nav && !nav.querySelector('[data-nav="matches"]')) {
-        var a = document.createElement('a'); a.href = '#/matches'; a.dataset.nav = 'matches'; a.textContent = '경기';
+        var a = document.createElement('a'); a.href = '#/matches'; a.dataset.nav = 'matches'; a.textContent = '승부예측';
         var home = nav.querySelector('[data-nav="story"]') || nav.querySelector('[data-nav="home"]');
         home ? home.insertAdjacentElement('afterend', a) : nav.prepend(a);
       }
