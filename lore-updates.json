@@ -211,5 +211,14 @@
    "href": "#/story"
   }
  ],
- "pending": []
+ "pending": [
+  {
+   "id": "vkldt2ZjUz8",
+   "title": "브레이킹 다운 vs 블랙컴뱃 Ep.7",
+   "published": "2026-12-11T12:00:07Z",
+   "min": 27,
+   "cat": "경기",
+   "capTry": 1
+  }
+ ]
 }
