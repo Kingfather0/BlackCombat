@@ -14217,7 +14217,7 @@ body[data-route="game"] .gcard-fort .gc-new { background: #2f7fe0; color: #fff; 
     }
     const stVids = ids => ids && ids.length ? '<div class="st-vids">' + ids.map(stVid).join('') + '</div>' : '';
     const stLn = t => { const a = String(t || '').replace(/([다요])\.\s+/g, '$1.\n').split('\n').filter(Boolean); return a.length > 2 ? '<ul class="st-ln">' + a.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '<p class="st-p">' + esc(t) + '</p>'; };
-    const stBtns = list => '<div class="st-fl">' + list.map(n => '<button type="button" data-stf="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>';
+    const stBtns = list => '<div class="st-fl">' + (list || []).map(n => '<button type="button" data-stf="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>';
     const stRank = r => r.rank === 'C' ? ' 챔피언' : (r.rank && r.rank !== '-' ? ' ' + r.rank + '위' : '');
     /* 선수 서사의 전적은 lore.json(정적 스냅샷)이 아니라 실시간 랭킹(FIGHTER_MAP ← fighters.json)을 기준으로 읽는다.
        - stLive: 현재 전적 / stRecStr: 표기용 문자열 / stFresh: 서사 문장 속 "N전 무패", "N승 M패" 등 옛 전적 표기를 현재 값으로 치환 */
