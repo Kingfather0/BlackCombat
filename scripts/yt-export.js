@@ -2,13 +2,14 @@
 // 유튜브 Data API로 업로드 목록 전체 + 영상별 통계를 받고,
 // Supabase에서 경기 일정(공개 RPC)을 받아 ytexport.json 하나로 저장한다.
 const fs = require('fs');
-const KEY = process.env.YOUTUBE_API_KEY;
-const SB = process.env.SUPABASE_URL, SBK = process.env.SUPABASE_ANON_KEY;
+const KEY = process.env.YOUTUBE_API_KEY || 'AIzaSyBfFV0GO3ndECt8N7xBmKDsp_JOchzLi-Y';
+const REF = process.env.YT_REFERER || 'https://xn--9r3b3ij2w.com/';
+const SB = process.env.SUPABASE_URL || 'https://dbtzakbmyfmqudjiycoj.supabase.co', SBK = process.env.SUPABASE_ANON_KEY;
 const HANDLE = 'blackcombat';
 const api = async (path, params) => {
   const u = new URL('https://www.googleapis.com/youtube/v3/' + path);
   Object.entries({ ...params, key: KEY }).forEach(([k, v]) => u.searchParams.set(k, v));
-  const r = await fetch(u); if (!r.ok) throw new Error(path + ' ' + r.status + ' ' + await r.text());
+  const r = await fetch(u, { headers: { Referer: REF, 'User-Agent': 'Mozilla/5.0 (compatible; blbungi-export)' } }); if (!r.ok) throw new Error(path + ' ' + r.status + ' ' + await r.text());
   return r.json();
 };
 (async () => {
