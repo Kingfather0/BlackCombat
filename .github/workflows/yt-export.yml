@@ -1,0 +1,36 @@
+name: 유튜브 전체 영상 내보내기 (분석용)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/yt-export.yml'
+      - 'scripts/yt-export.js'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 내보내기
+        env:
+          YOUTUBE_API_KEY: ${{ vars.YOUTUBE_API_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: node scripts/yt-export.js
+      - name: 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ytexport.json
+          git commit -m "유튜브 전체 영상 내보내기" || exit 0
+          git pull --rebase origin main
+          git push
