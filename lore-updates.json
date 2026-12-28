@@ -243,5 +243,14 @@
    "href": "#/story"
   }
  ],
- "pending": []
+ "pending": [
+  {
+   "id": "3VVDD7RDBqg",
+   "title": "블랙컴뱃 연말 4가지 중대 공지사항",
+   "published": "2026-12-28T12:10:11Z",
+   "min": 11,
+   "cat": "콘텐츠",
+   "capTry": 1
+  }
+ ]
 }
