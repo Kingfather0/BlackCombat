@@ -243,14 +243,5 @@
    "href": "#/story"
   }
  ],
- "pending": [
-  {
-   "id": "bJwlDdby8yc",
-   "title": "2027년에는 블랙컴뱃 선수들도 RTU 나간다구요?",
-   "published": "2026-12-30T14:48:10Z",
-   "min": 46,
-   "cat": "콘텐츠",
-   "capTry": 3
-  }
- ]
+ "pending": []
 }
